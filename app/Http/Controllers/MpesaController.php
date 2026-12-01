@@ -27,7 +27,8 @@ class MpesaController extends Controller
         if (\Illuminate\Support\Facades\Auth::check()){
             $mpesas = Mpesa::where('id','>',0)->orderByDesc('id')->get();
             $currentMonth = date('m');
-            $total = Mpesa::where('currentMonth',$currentMonth)->sum('amount');
+            $currentYear = date('Y');
+            $total = Mpesa::where('currentMonth',$currentMonth)->where('currentYear',$currentYear)->sum('amount');
             $mikrotiks = Mik::all();
             return view('admin.mpesa',[
                 'mpesas'=>$mpesas,
@@ -321,7 +322,7 @@ class MpesaController extends Controller
                 
                 if (!is_null($getInvoice)) {
                         $currentBal = 1500 - $request->TransAmount;
-                        if($currentBal > 0){
+                        if($currentBal <> 0){
                             $currentBalance = $currentBal;
                         }
                         else{
@@ -666,6 +667,12 @@ class MpesaController extends Controller
                                                     'one_day_before' => $addOneMonth,
                                                 ]);
                             }
+                            // $getUserBalance = User::where('id', $getUserIdentification->id)->value('balance');
+                            // $getUserPackageAmount = User::where('id', $getUserIdentification->id)->value('package_amount');
+                            // $differenceBtwnPackageAmountandBalance = $getUserPackageAmount - $getUserPackageAmount ;
+                            // if($getUserBalance){
+
+                            // }
                             $updateMessagePaidTwo = Invoice::where('user_id', $getUserIdentification->id)->update([
                                 'two_days_before_status' => 1,
                                 'due_date_status' => 1,
