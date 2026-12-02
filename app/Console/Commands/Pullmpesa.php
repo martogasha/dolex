@@ -180,6 +180,7 @@ class Pullmpesa extends Command
                                                                     'payment_method' => 'Mpesa',
                                                                     'currentMonth' =>$currentMonth,
                                                                 ]);
+                                                                dd('pull transaction available');
                                                                 $createLog = Logging::create([
                                                                     'user_id' => $getUserIdentification->id,
                                                                     'reason' => 0,
