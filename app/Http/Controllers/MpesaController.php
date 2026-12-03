@@ -488,7 +488,8 @@ class MpesaController extends Controller
                                                 }
 
                                 }
-                                Log::info('still executing');
+                                else{
+                                           Log::info('no duplicate executing');
                                
 
                                         if($request->TransAmount>=1500 && $request->TransAmount < 2000){
@@ -607,6 +608,9 @@ class MpesaController extends Controller
                                             ]);
                                             return response()->json(['error' => 'Failed to disable PPPoE secret: ' . $e->getMessage()], 500);
                                         }
+
+                                }
+                         
                                                                             
 
                         } else {
