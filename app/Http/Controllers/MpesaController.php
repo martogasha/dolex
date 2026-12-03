@@ -400,7 +400,7 @@ class MpesaController extends Controller
                                 $getDuplicates = Duplicate::where('duplicate_id',$getUserIdentification->id)->get();
                                 if($getDuplicates){
                                      foreach($getDuplicates as $getDuplicate){
-                                        Log::info('no duplicate executing');
+                                        Log::info('duplicate executing');
 
                                     try{
                                             $config = new Config([
