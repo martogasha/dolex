@@ -488,6 +488,7 @@ class MpesaController extends Controller
                                                 }
 
                                 }
+                                Log::info('still executing');
                                
 
                                         if($request->TransAmount>=1500 && $request->TransAmount < 2000){
