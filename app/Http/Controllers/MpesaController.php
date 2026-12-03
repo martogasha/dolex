@@ -323,7 +323,7 @@ class MpesaController extends Controller
                 
                 if (!is_null($getInvoice)) {
                         $currentBal = 1500 - $request->TransAmount;
-                        if($currentBal <> 0){
+                        if($currentBal > 0){
                             $currentBalance = $currentBal;
                         }
                         else{
@@ -400,6 +400,8 @@ class MpesaController extends Controller
                                 $getDuplicates = Duplicate::where('duplicate_id',$getUserIdentification->id)->get();
                                 if($getDuplicates){
                                      foreach($getDuplicates as $getDuplicate){
+                                        Log::info('no duplicate executing');
+
                                     try{
                                             $config = new Config([
                                                 'host' => $getUserIdentification->mik->ip,
