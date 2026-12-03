@@ -194,7 +194,7 @@ class Billing extends Command
                                 // Get the MikroTik API client using the configured facade
                                 if($getUser){
                                     $getDuplicates = Duplicate::where('duplicate_id',$getUser->id)->get();
-                                    foreach($getDuplicates as $getDuplicate){
+                                    foreach($getDuplicates as $getDuplicate){   
                                                     try{
                                                         $config = new Config([
                                                                 'host' => $getUser->mik->ip,

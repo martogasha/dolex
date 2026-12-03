@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Models\User;
 use App\Models\Mik;
 use App\Models\Hotspot;
+use App\Models\Duplicate;
 use App\Models\Hotspotmpesa;
 use App\Models\Hotlogs;
 use Carbon\Carbon;
@@ -396,6 +397,99 @@ class MpesaController extends Controller
                                 foreach($getPreviousInvoices as $getPreviousInvoice){
                                     $updateInvoiceStatas = invoice::where('id',$getPreviousInvoice->id)->update(['statas'=>1]);
                                 }
+                                $getDuplicates = Duplicate::where('duplicate_id',$getUserIdentification->id)->get();
+                                if($getDuplicates){
+                                     foreach($getDuplicates as $getDuplicate){
+                                    try{
+                                            $config = new Config([
+                                                'host' => $getUserIdentification->mik->ip,
+                                                'user' => $getUserIdentification->mik->user,
+                                                'pass' => $getUserIdentification->mik->password,
+                                                'port' => $getUserIdentification->mik->statusOne,
+                                        ]);
+                                        $client = new Client($config);
+                                        $mikId = $getDuplicate->user->mikrotik_id;
+
+                                            // Create a query for the /ppp/profile/print command
+                                            $query = new Query('/ppp/profile/print');
+                                        
+                                            // 2. Build the RouterOS API query to disable the secret
+                                            $query = (new Query('/ppp/secret/set'))
+                                                ->equal('.id', $mikId)
+                                                ->equal('disabled', 'no');
+
+                                            // 3. Send the query and get the response
+                                            $response = $client->query($query)->read();
+
+                                            // 4. Handle the response
+                                            $update = User::where('mikrotik_id',$mikId)->update(['dis_status'=>'false']);
+                                                $createLogOne = Logging::create([
+                                                    'user_id' => $getDuplicate->user_id,
+                                                    'reason' => 1,
+                                                    'date' => $dateNow,
+                                                ]);
+                                            
+                                            
+                                            
+                                        
+                                        }
+                                            catch (\Exception $e) {
+                                                    // 5. Handle any connection or API errors
+                                                    Log::info('payment paid but no connection');
+                                                    $cache = Cache::create([
+                                                        'user_id' => $getDuplicate->user_id,
+                                                        'status' => 1,
+                                                    ]);
+                                                    return response()->json(['error' => 'Failed to disable PPPoE secret: ' . $e->getMessage()], 500);
+                                                }
+
+                                    }
+                                    try{
+                                            $config = new Config([
+                                                'host' => $getUserIdentification->mik->ip,
+                                                'user' => $getUserIdentification->mik->user,
+                                                'pass' => $getUserIdentification->mik->password,
+                                                'port' => $getUserIdentification->mik->statusOne,
+                                        ]);
+                                        $client = new Client($config);
+                                        $mikId = $getUserIdentification->mikrotik_id;
+
+                                            // Create a query for the /ppp/profile/print command
+                                            $query = new Query('/ppp/profile/print');
+                                        
+                                            // 2. Build the RouterOS API query to disable the secret
+                                            $query = (new Query('/ppp/secret/set'))
+                                                ->equal('.id', $mikId)
+                                                ->equal('disabled', 'no');
+
+                                            // 3. Send the query and get the response
+                                            $response = $client->query($query)->read();
+
+                                            // 4. Handle the response
+                                            $update = User::where('mikrotik_id',$mikId)->update(['dis_status'=>'false']);
+                                                $createLogOne = Logging::create([
+                                                    'user_id' => $getUserIdentification->id,
+                                                    'reason' => 1,
+                                                    'date' => $dateNow,
+                                                ]);
+                                            
+                                            
+                                            
+                                        
+                                        }
+                                            catch (\Exception $e) {
+                                                    // 5. Handle any connection or API errors
+                                                    Log::info('payment paid but no connection');
+                                                    $cache = Cache::create([
+                                                        'user_id' => $getUserIdentification->id,
+                                                        'status' => 1,
+                                                    ]);
+                                                    return response()->json(['error' => 'Failed to disable PPPoE secret: ' . $e->getMessage()], 500);
+                                                }
+
+                                }
+                               
+
                                         if($request->TransAmount>=1500 && $request->TransAmount < 2000){
                                             $bandwidth = '6MBPS';
                                         }
@@ -2783,8 +2877,62 @@ class MpesaController extends Controller
 
     }
     public function register(){
+         try {
+           // Hardcoded Safaricom credentials
+    $consumerKey = 'HZKs4kTilx4xoc8CGKgR8t3Jkxe6A5Yp';
+    $consumerSecret = 'R2xDmkzkVtBAeU4C';
 
+    $shortCode = '6589582';
+    $nominatedNumber = '254707870863';
+    $callbackURL = 'https://dolextechnologies.co.ke/api/pull-callback';
+
+    // Generate Access Token
+    $tokenResponse = Http::withBasicAuth(
+        $consumerKey,
+        $consumerSecret
+    )->get('https://api.safaricom.co.ke/oauth/v1/generate', [
+        'grant_type' => 'client_credentials'
+    ]);
+
+    if ($tokenResponse->failed()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Access token generation failed',
+            'error' => $tokenResponse->json()
+        ], 400);
     }
+
+    $accessToken = $tokenResponse->json('access_token');
+
+    // Register Pull Transaction URL
+    $response = Http::withToken($accessToken)
+        ->acceptJson()
+        ->post(
+            'https://api.safaricom.co.ke/pulltransactions/v1/register',
+            [
+                'ShortCode' => $shortCode,
+                'RequestType' => 'Pull',
+                'NominatedNumber' => $nominatedNumber,
+                'CallBackURL' => $callbackURL,
+            ]
+        );
+
+    return response()->json([
+        'success' => $response->successful(),
+        'safaricom_response' => $response->json(),
+        'http_status' => $response->status()
+    ], $response->status());
+
+} catch (\Exception $e) {
+
+    return response()->json([
+        'success' => false,
+        'message' => $e->getMessage()
+    ], 500);
+}
+
+
+    }   
         public function storeWebhookHotspot(Request $request)
     {
         $dateFormats = $request->TransTime;

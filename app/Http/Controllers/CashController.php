@@ -20,7 +20,8 @@ class CashController extends Controller
     public function index(){
         $mpesas = Hotspotmpesa::where('id','>',0)->orderByDesc('id')->get();
         $currentMonth = date('m');
-        $total = Hotspotmpesa::where('currentMonth',$currentMonth)->sum('amount');
+        $currentYear = date('Y');
+        $total = Hotspotmpesa::where('currentMonth',$currentMonth)->where('currentYear',$currentYear)->sum('amount');
         $mikrotiks = Mik::all();
         return view('admin.cash',[
             'mpesas'=>$mpesas,
