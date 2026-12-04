@@ -398,9 +398,10 @@ class MpesaController extends Controller
                                     $updateInvoiceStatas = invoice::where('id',$getPreviousInvoice->id)->update(['statas'=>1]);
                                 }
                                 $getDuplicates = Duplicate::where('duplicate_id',$getUserIdentification->id)->get();
-                                if($getDuplicates){
-                                     foreach($getDuplicates as $getDuplicate){
-                                        Log::info('duplicate executing');
+                                if(Duplicate::where('duplicate_id',$getUserIdentification->id)->exists()){
+                                    Log::info('duplicate executing');
+
+                                foreach($getDuplicates as $getDuplicate){
 
                                     try{
                                             $config = new Config([
@@ -491,7 +492,7 @@ class MpesaController extends Controller
 
                                 }
                                 else{
-                                           Log::info('no duplicate executing');
+                                        Log::info('no duplicate executing');
                                
 
                                         if($request->TransAmount>=1500 && $request->TransAmount < 2000){
