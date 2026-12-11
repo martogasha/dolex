@@ -28,16 +28,16 @@ class Kernel extends ConsoleKernel
         //  $schedule->command('billing')->everyMinute();
         //  $schedule->command('stophotspot')->everyMinute();
         // $schedule->command('pullmpesa')->everyMinute();
-        //  $schedule->command('sendSms')->everyMinute()->when(function () {
-        //      $now = Carbon::now();
-        //      return $now->hour >= 9; // Runs every minute if the hour is 9 AM or later
-        //  });
+         $schedule->command('sendSms')->everyMinute()->when(function () {
+             $now = Carbon::now();
+             return $now->hour >= 9; // Runs every minute if the hour is 9 AM or later
+         });
         //  $schedule->command('downtime')->everyMinute();
-        // $schedule->command('sendsmsBelow100')->everyMinute();
-        // $schedule->command('Updatesendsmsbelow100')->everyMinute();
-        // $schedule->command('updatesendsmsbelow100daily')
-        //     ->dailyAt('09:00')
-        //     ->timezone('Africa/Nairobi');
+        $schedule->command('sendsmsBelow100')->everyMinute();
+        $schedule->command('Updatesendsmsbelow100')->everyMinute();
+        $schedule->command('updatesendsmsbelow100daily')
+            ->dailyAt('09:00')
+            ->timezone('Africa/Nairobi');
 
 
 
